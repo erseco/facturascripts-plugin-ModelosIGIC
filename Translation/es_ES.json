@@ -119,6 +119,7 @@
     "tipo-modelo-invalido": "El tipo de modelo debe ser '420' o '425'.",
     "periodo-requerido": "El período es requerido.",
     "ejercicio-requerido": "El ejercicio es requerido.",
+    "igic-company-year-mismatch": "La empresa y el ejercicio deben coincidir con los de la declaración y su regularización.",
     "modelo-requerido": "El modelo fiscal es requerido.",
     "tipo-factura-invalido": "El tipo de factura debe ser 'cliente' o 'proveedor'.",
     "factura-requerida": "La factura es requerida.",

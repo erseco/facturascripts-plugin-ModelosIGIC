@@ -1,0 +1,19 @@
+{
+    "version": 1,
+    "models": {
+        "DeclaracionIGIC": "company",
+        "DeclaracionIGICFactura": {
+            "parent": "DeclaracionIGIC",
+            "key": "idmodelo"
+        }
+    },
+    "controllers": {
+        "Modelo420": "company",
+        "Modelo425": "company"
+    },
+    "actions": {
+        "EditDeclaracionIGIC": [
+            "download-atc"
+        ]
+    }
+}

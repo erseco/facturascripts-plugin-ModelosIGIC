@@ -9,6 +9,7 @@
         <div class="modal-content">
             <form action="{{ fsc.url() }}?id={{ fsc.selectedRegiva.idregiva }}" method="post">
                 {{ formToken() }}
+                <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                 <input type="hidden" name="proceso" value="descargar-atc">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalFicheroATCLabel">

@@ -6,6 +6,17 @@ la primera versión publicada es la `1.0` (etiqueta `1.0`).
 
 ## [Unreleased]
 
+### Corregido
+
+- Los modelos 420 y 425 comprueban la empresa o el ejercicio del formulario.
+  La comparativa filtra por empresa antes de cargar las declaraciones.
+- Al guardar las facturas sin indicar la empresa, se toma la del ejercicio.
+  Se rechazan ejercicios incompatibles con la regularización o la declaración original.
+  Los cálculos y las declaraciones ya guardadas se conservan.
+- El listado abre la declaración por su identificador, incluso cuando hay
+  varios modelos del mismo tipo. Se añade la declaración de integración
+  opcional con MultiCompany.
+
 ## [1.2] - 2026-10-03
 
 ### Security

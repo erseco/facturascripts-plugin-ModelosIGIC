@@ -49,6 +49,22 @@ licencia AGPL-3.0 y los créditos de los autores originales.
 
 ## Uso
 
+### Empresa y ejercicio
+
+Antes de calcular, comprueba la empresa del usuario y el ejercicio. El 420
+comprueba la empresa del formulario y el 425 usa el ejercicio elegido.
+Tras actualizar el plugin o cambiar de empresa, vuelve a abrir los formularios
+que quedaran pendientes. El historial y las facturas de cada declaración se
+obtienen a partir de la empresa de su ejercicio. La fecha de devengo conserva
+el criterio descrito en la documentación del modelo.
+
+El plugin funciona sin MultiCompany. Si lo instalas, el archivo
+`multicompany.json` declara las pantallas, las declaraciones y sus facturas.
+Los permisos de modificación y borrado siguen siendo los de FacturaScripts.
+Actualizar conserva las declaraciones guardadas. Si tienes varias empresas,
+revisa los borradores antiguos antes de presentarlos. La actualización no
+recalcula documentos históricos.
+
 ### Modelo 420
 
 1. Ve a **Informes > Modelo 420**.

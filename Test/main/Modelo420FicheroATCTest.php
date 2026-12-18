@@ -119,6 +119,9 @@ final class Modelo420FicheroATCTest extends TestCase
 
     private function request(string $method, array $data, array $query): void
     {
+        if ('POST' === $method) {
+            $data += ['idempresa' => Empresas::default()->idempresa];
+        }
         $_SERVER['REQUEST_METHOD'] = $method;
         $_GET = $query;
         $_POST = $data;
