@@ -216,10 +216,7 @@ class Modelo420 extends Controller
     public function comparativaHistorica(): array
     {
         [$desde, $hasta] = $this->rangoComparativa();
-        $declaraciones = array_filter(
-            DeclaracionIGIC::all([Where::eq('tipo', '420')], ['fechainicio' => 'ASC']),
-            fn (DeclaracionIGIC $declaracion): bool => $declaracion->getIdEmpresa() === (int) $this->empresa->idempresa
-        );
+        $declaraciones = DeclaracionIGIC::historyForCompany('420', (int) $this->empresa->idempresa);
 
         return ComparativaIGIC::modelo420($declaraciones, $desde, $hasta);
     }
@@ -488,6 +485,12 @@ class Modelo420 extends Controller
      */
     protected function execAction(string $action): bool
     {
+        $company = (int) $this->empresa->idempresa;
+        if ($action !== '' && (int) $this->request()->input('idempresa') !== $company) {
+            Tools::log()->warning('igic-company-year-mismatch');
+            return true;
+        }
+
         if ($action === 'comprobar') {
             $this->completarRegiva();
             return true;

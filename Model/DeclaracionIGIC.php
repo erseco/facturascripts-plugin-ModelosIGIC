@@ -20,6 +20,7 @@
 
 namespace FacturaScripts\Plugins\ModelosIGIC\Model;
 
+use FacturaScripts\Core\Model\Base\ExerciseRelationTrait;
 use FacturaScripts\Core\Template\ModelClass;
 use FacturaScripts\Core\Template\ModelTrait;
 use FacturaScripts\Core\Tools;
@@ -27,6 +28,7 @@ use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Ejercicio;
 use FacturaScripts\Dinamic\Model\FacturaCliente;
 use FacturaScripts\Dinamic\Model\FacturaProveedor;
+use FacturaScripts\Dinamic\Model\RegularizacionImpuesto;
 use FacturaScripts\Plugins\ModelosIGIC\Lib\IGICHelper;
 use Throwable;
 
@@ -38,6 +40,7 @@ use Throwable;
  */
 class DeclaracionIGIC extends ModelClass
 {
+    use ExerciseRelationTrait;
     use ModelTrait;
 
     /** Estados de una declaración: solo cambian con las acciones del plugin */
@@ -51,9 +54,6 @@ class DeclaracionIGIC extends ModelClass
 
     /** @var string Período: T1, T2, T3, T4, ANUAL */
     public $periodo;
-
-    /** @var string Código del ejercicio fiscal */
-    public $codejercicio;
 
     /** @var string Fecha de inicio del período */
     public $fechainicio;
@@ -161,8 +161,17 @@ class DeclaracionIGIC extends ModelClass
      */
     public function getIdEmpresa(): ?int
     {
-        $ejercicio = new Ejercicio();
-        return $ejercicio->load($this->codejercicio) ? (int) $ejercicio->idempresa : null;
+        $year = $this->getExercise();
+        return $year->exists() ? (int) $year->idempresa : null;
+    }
+
+    public static function historyForCompany(string $type, int $company): array
+    {
+        $years = Ejercicio::table()->select('codejercicio')->whereEq('idempresa', $company)->sql();
+        return self::all([
+            Where::eq('tipo', $type),
+            Where::in('codejercicio', $years),
+        ], ['fechainicio' => 'ASC']);
     }
 
     /**
@@ -315,14 +324,21 @@ class DeclaracionIGIC extends ModelClass
     }
 
     /**
-     * Registra en la declaración las facturas de cliente y proveedor de su período.
-     *
-     * Si se indica una empresa, solo se registran sus facturas.
+     * The optional company is a consistency check for existing callers.
      */
     public function guardarFacturas(?int $idempresa = null): bool
     {
-        // mismo criterio de período que el cálculo del modelo (fecha de devengo o, si no hay, fecha)
-        $where = IGICHelper::wherePeriodo($this->fechainicio, $this->fechafin, $idempresa);
+        $owner = $this->getIdEmpresa();
+        if (
+            !$owner || (null !== $idempresa && $owner !== $idempresa)
+            || !$this->idmodelo || $this->getOriginal('codejercicio') !== $this->codejercicio
+        ) {
+            Tools::log()->error('igic-company-year-mismatch');
+            return false;
+        }
+
+        // Keep the same accrual period used by the calculation, even across invoice dates.
+        $where = IGICHelper::wherePeriodo($this->fechainicio, $this->fechafin, $owner);
         $helper = new IGICHelper();
 
         foreach (FacturaCliente::all($where, ['fecha' => 'ASC', 'idfactura' => 'ASC']) as $factura) {
@@ -447,6 +463,16 @@ class DeclaracionIGIC extends ModelClass
 
         if (empty($this->codejercicio)) {
             Tools::log()->error('ejercicio-requerido');
+            return false;
+        }
+
+        if (
+            !$this->getIdEmpresa()
+            || ($this->getOriginal('idmodelo') && $this->getOriginal('codejercicio') !== $this->codejercicio)
+            || ($this->idregiva && RegularizacionImpuesto::find($this->idregiva)?->codejercicio !== $this->codejercicio)
+            || ($this->idrectifica && self::find($this->idrectifica)?->codejercicio !== $this->codejercicio)
+        ) {
+            Tools::log()->error('igic-company-year-mismatch');
             return false;
         }
 

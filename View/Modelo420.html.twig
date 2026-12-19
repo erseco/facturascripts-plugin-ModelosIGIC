@@ -34,6 +34,7 @@
                         <form action="{{ fsc.url() }}?id={{ fsc.selectedRegiva.idregiva }}" method="post" class="d-inline"
                               onsubmit="return confirm('{{ i18n.trans('confirmar-actualizar')|e('js') }}');">
                             {{ formToken() }}
+                            <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                             <input type="hidden" name="proceso" value="actualizar">
                             <button type="submit" class="btn btn-warning">
                                 <i class="fa-solid fa-rotate fa-fw"></i> {{ i18n.trans('actualizar-datos') }}
@@ -44,6 +45,7 @@
                         <form action="{{ fsc.url() }}?id={{ fsc.selectedRegiva.idregiva }}" method="post" class="d-inline"
                               onsubmit="return confirm('{{ i18n.trans('confirmar-eliminar')|e('js') }}');">
                             {{ formToken() }}
+                            <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                             <input type="hidden" name="proceso" value="eliminar">
                             <button type="submit" class="btn btn-danger">
                                 <i class="fa-solid fa-trash fa-fw"></i> {{ i18n.trans('eliminar') }}
@@ -478,6 +480,7 @@
             <div class="modal-content">
                 <form name="formNuevaRegiva" action="{{ fsc.url() }}" method="post">
                     {{ formToken() }}
+                    <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                     <input type="hidden" name="proceso" value="">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalNuevaRegivaLabel">
@@ -600,12 +603,12 @@
         }
 
         function completarRegiva() {
-            document.querySelector('input[name="proceso"]').value = 'comprobar';
+            document.forms.formNuevaRegiva.elements.proceso.value = 'comprobar';
             document.forms['formNuevaRegiva'].submit();
         }
 
         function guardarRegiva() {
-            document.querySelector('input[name="proceso"]').value = 'guardar';
+            document.forms.formNuevaRegiva.elements.proceso.value = 'guardar';
             document.forms['formNuevaRegiva'].submit();
         }
 
@@ -632,6 +635,7 @@
                 <div class="modal-content">
                     <form action="{{ fsc.url() }}?id={{ fsc.selectedRegiva.idregiva }}" method="post">
                         {{ formToken() }}
+                        <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                         <input type="hidden" name="proceso" value="marcar-presentado">
                         <input type="hidden" name="idmodelo" value="{{ fsc.declaracion.idmodelo }}">
                         <div class="modal-header">
@@ -669,6 +673,7 @@
                 <div class="modal-content">
                     <form action="{{ fsc.url() }}?id={{ fsc.selectedRegiva.idregiva }}" method="post">
                         {{ formToken() }}
+                        <input type="hidden" name="idempresa" value="{{ fsc.empresa.idempresa }}">
                         <input type="hidden" name="proceso" value="crear-rectificativo">
                         <input type="hidden" name="idmodelo" value="{{ fsc.declaracion.idmodelo }}">
                         <div class="modal-header">

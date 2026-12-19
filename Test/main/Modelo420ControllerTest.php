@@ -13,6 +13,7 @@
 namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Core\Base\MiniLog;
+use FacturaScripts\Core\DataSrc\Empresas;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Asiento;
@@ -48,6 +49,7 @@ final class Modelo420ControllerTest extends TestCase
         $html = $this->runController($controller);
 
         $this->assertStringContainsString('modalNuevaRegiva', $html);
+        $this->assertStringContainsString('name="idempresa" value="' . $controller->empresa->idempresa . '"', $html);
         $this->assertNull($controller->selectedRegiva);
         $this->assertMatchesRegularExpression('/^T[1-4]$/', $controller->periodo);
         $this->assertIsArray($controller->allRegularizaciones());
@@ -161,6 +163,20 @@ final class Modelo420ControllerTest extends TestCase
             Tools::lang()->trans('fichero-atc-ejercicio-no-soportado'),
             $this->recentLog()
         );
+    }
+
+    public function testSavingAfterACompanyChangeKeepsTheQuarterUntouched(): void
+    {
+        $this->makeTrimestre();
+        $this->post([
+            'proceso' => 'guardar', 'periodo' => 'T1', 'desde' => '2090-01-01', 'hasta' => '2090-03-31',
+            'multireqtoken' => $this->formToken(), 'idempresa' => '999999',
+        ]);
+        $controller = new Modelo420('Modelo420', '/Modelo420');
+        $this->runController($controller);
+        self::assertNull($controller->selectedRegiva);
+        $where = [Where::eq('codejercicio', $this->ejercicio()->codejercicio)];
+        self::assertSame(0, RegularizacionImpuesto::count($where));
     }
 
     public function testGuardarSinTokenNoHaceNada(): void
@@ -579,6 +595,7 @@ final class Modelo420ControllerTest extends TestCase
 
     private function post(array $data, array $query = []): void
     {
+        $data += ['idempresa' => Empresas::default()->idempresa];
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_GET = $query;
         $_POST = $data;

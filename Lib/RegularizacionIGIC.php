@@ -186,6 +186,14 @@ class RegularizacionIGIC
      */
     public function actualizar(RegularizacionImpuesto $regiva, Ejercicio $ejercicio): ?RegularizacionImpuesto
     {
+        if (
+            $regiva->codejercicio !== $ejercicio->codejercicio
+            || (int) $regiva->idempresa !== (int) $ejercicio->idempresa
+        ) {
+            Tools::log()->error('igic-company-year-mismatch');
+            return null;
+        }
+
         $desde = $regiva->fechainicio;
         $hasta = $regiva->fechafin;
         $periodo = $regiva->periodo;

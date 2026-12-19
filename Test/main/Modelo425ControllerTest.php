@@ -232,6 +232,19 @@ final class Modelo425ControllerTest extends TestCase
         $this->assertNotSame('', $html);
     }
 
+    public function testIncompleteFormCannotSaveTheDefaultYear(): void
+    {
+        $year = $this->ejercicio();
+        $this->request(['proceso' => 'guardar', 'multireqtoken' => $this->formToken()], [
+            'codejercicio' => $year->codejercicio,
+        ]);
+        $controller = new Modelo425('Modelo425', '/Modelo425');
+        $this->runController($controller);
+        self::assertSame($year->codejercicio, $controller->selectedEjercicio->codejercicio);
+        self::assertNull($controller->declaracion);
+        self::assertSame(0, DeclaracionIGIC::count([Where::eq('codejercicio', $year->codejercicio)]));
+    }
+
     public function testGuardarConFalloNoDejaDeclaracion(): void
     {
         $this->makeTrimestre();

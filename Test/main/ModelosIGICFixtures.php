@@ -43,6 +43,7 @@ use FacturaScripts\Dinamic\Model\RegularizacionImpuesto;
 use FacturaScripts\Dinamic\Model\Serie;
 use FacturaScripts\Dinamic\Model\Subcuenta;
 use FacturaScripts\Dinamic\Model\User;
+use FacturaScripts\Plugins\ModelosIGIC\Controller\Modelo420;
 use FacturaScripts\Plugins\ModelosIGIC\Lib\RegularizacionIGIC;
 use FacturaScripts\Plugins\ModelosIGIC\Model\DeclaracionIGIC;
 use ReflectionClass;
@@ -95,10 +96,10 @@ trait ModelosIGICFixtures
     /**
      * Devuelve el ejercicio de pruebas, creándolo con el plan contable si no existe.
      */
-    protected function ejercicio(): Ejercicio
+    protected function ejercicio(?int $company = null): Ejercicio
     {
         $ejercicio = new Ejercicio();
-        $ejercicio->idempresa = Empresas::default()->idempresa;
+        $ejercicio->idempresa = $company ?? Empresas::default()->idempresa;
         $this->assertTrue($ejercicio->loadFromDate(static::$year . '-01-01', false, true), 'No exercise');
 
         if (Subcuenta::count([Where::eq('codejercicio', $ejercicio->codejercicio)]) === 0) {
@@ -137,7 +138,12 @@ trait ModelosIGICFixtures
      */
     protected function formToken(): string
     {
-        return (new MultiRequestProtection())->newToken();
+        // Let the installed core apply its own per-user seed, just as on the form request.
+        $protection = new MultiRequestProtection();
+        $protection->clearSeed();
+        $auth = new ReflectionMethod(TemplateController::class, 'auth');
+        self::assertTrue($auth->invoke(new Modelo420('Modelo420', '/Modelo420')));
+        return $protection->newToken();
     }
 
     /**
@@ -146,6 +152,7 @@ trait ModelosIGICFixtures
     protected function runController(object $controller): string
     {
         if ($controller instanceof TemplateController) {
+            (new MultiRequestProtection())->clearSeed();
             $method = new ReflectionMethod($controller, 'response');
             $method->setAccessible(true);
             $method->invoke($controller)->disableSend();
@@ -356,11 +363,16 @@ trait ModelosIGICFixtures
     /**
      * @param FacturaCliente|FacturaProveedor $factura
      */
-    private function saveFacturaLineas($factura, string $fecha, array $lineas, ?string $fechadevengo = null)
-    {
+    private function saveFacturaLineas(
+        $factura,
+        string $fecha,
+        array $lineas,
+        ?string $fechadevengo = null,
+        ?string $warehouse = null
+    ) {
         $factura->fecha = $fecha;
         $factura->fechadevengo = $fechadevengo;
-        $factura->codalmacen = $this->codalmacen();
+        $factura->codalmacen = $warehouse ?? $this->codalmacen();
 
         // las instalaciones mínimas de CI no tienen serie, forma de pago ni divisa por defecto
         $factura->codserie = $factura->codserie ?: $this->codserie();

@@ -127,6 +127,11 @@ class Modelo425 extends Controller
             return;
         }
 
+        if (empty($this->request()->input('codejercicio'))) {
+            Tools::log()->warning('igic-company-year-mismatch');
+            return;
+        }
+
         if (false === $this->allowUpdate) {
             Tools::log()->warning('not-allowed-modify');
             return;
@@ -228,10 +233,7 @@ class Modelo425 extends Controller
     public function comparativaHistorica(): array
     {
         [$desde, $hasta] = $this->rangoComparativa();
-        $declaraciones = array_filter(
-            DeclaracionIGIC::all([Where::eq('tipo', '425')], ['fechainicio' => 'ASC']),
-            fn (DeclaracionIGIC $declaracion): bool => $declaracion->getIdEmpresa() === (int) $this->empresa->idempresa
-        );
+        $declaraciones = DeclaracionIGIC::historyForCompany('425', (int) $this->empresa->idempresa);
 
         return ComparativaIGIC::modelo425($declaraciones, $desde, $hasta);
     }

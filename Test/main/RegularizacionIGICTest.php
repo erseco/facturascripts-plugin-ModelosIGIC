@@ -14,7 +14,12 @@ namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Where;
+use FacturaScripts\Dinamic\Model\Almacen;
 use FacturaScripts\Dinamic\Model\Asiento;
+use FacturaScripts\Dinamic\Model\Empresa;
+use FacturaScripts\Dinamic\Model\FacturaCliente;
+use FacturaScripts\Dinamic\Model\FacturaProveedor;
+use FacturaScripts\Dinamic\Model\FormaPago;
 use FacturaScripts\Dinamic\Model\RegularizacionImpuesto;
 use FacturaScripts\Plugins\ModelosIGIC\Lib\IGICHelper;
 use FacturaScripts\Plugins\ModelosIGIC\Lib\RegularizacionIGIC;
@@ -66,6 +71,84 @@ final class RegularizacionIGICTest extends TestCase
         $this->assertEqualsWithDelta(42.0, $declaracion->resultado, 0.001);
         $this->assertCount(1, $declaracion->getFacturasCliente());
         $this->assertCount(1, $declaracion->getFacturasProveedor());
+    }
+
+    public function testTwoCompaniesInTheSameQuarterKeepSeparateAmountsAndInvoices(): void
+    {
+        $this->makeTrimestre();
+        $first = $this->ejercicio();
+        $company = new Empresa();
+        $company->nombre = 'IGIC ' . random_int(100000, 999999);
+        $company->nombrecorto = $company->nombre;
+        $company->cifnif = 'B' . random_int(10000000, 99999999);
+        $company->tipoidfiscal = 'CIF';
+        $company->regimeniva = 'General';
+        $company->codpais = 'ESP';
+        self::assertTrue($company->save(), $this->recentLog());
+        $this->fixtures[] = $company;
+        $second = $this->ejercicio((int) $company->idempresa);
+        self::assertNotSame($first->codejercicio, $second->codejercicio);
+        $where = [Where::eq('idempresa', $company->idempresa)];
+        $warehouse = Almacen::findWhere($where)->codalmacen;
+        $payment = FormaPago::findWhere($where)->codpago;
+        $sale = new FacturaCliente();
+        $sale->setSubject($this->makeCliente());
+        $purchase = new FacturaProveedor();
+        $purchase->setSubject($this->makeProveedor());
+        $sale->codpago = $purchase->codpago = $payment;
+        $this->saveFacturaLineas($sale, '15-02-2090', [['base' => 200.0, 'tipo' => 7]], null, $warehouse);
+        $this->saveFacturaLineas($purchase, '17-02-2090', [['base' => 50.0, 'tipo' => 7]], null, $warehouse);
+        self::assertSame($second->codejercicio, $sale->codejercicio);
+        self::assertSame($second->codejercicio, $purchase->codejercicio);
+
+        $service = new RegularizacionIGIC();
+        $annual = new DeclaracionIGIC();
+        $annual->tipo = '425';
+        $annual->periodo = 'ANUAL';
+        $annual->codejercicio = $second->codejercicio;
+        $annual->fechainicio = '2090-01-01';
+        $annual->fechafin = '2090-12-31';
+        self::assertTrue($annual->save(), $this->recentLog());
+        $this->fixtures[] = $annual;
+        self::assertTrue($annual->guardarFacturas());
+        self::assertCount(2, $annual->getFacturas());
+        self::assertSame((int) $sale->id(), (int) $annual->getFacturasCliente()[0]->idfactura);
+        self::assertSame((int) $purchase->id(), (int) $annual->getFacturasProveedor()[0]->idfactura);
+        self::assertFalse($annual->guardarFacturas((int) $first->idempresa));
+        self::assertCount(2, $annual->getFacturas());
+        $annual->codejercicio = $first->codejercicio;
+        self::assertFalse($annual->save());
+        $annual->reload();
+        self::assertSame($second->codejercicio, $annual->codejercicio);
+
+        foreach ([[$first, 70.0, 28.0], [$second, 14.0, 3.5]] as [$year, $sales, $purchases]) {
+            $entry = $service->guardar($year, '2090-01-01', '2090-03-31', 'T1');
+            self::assertNotNull($entry, $this->recentLog());
+            $return = RegularizacionIGIC::getDeclaracion((int) $entry->idregiva);
+            self::assertSame((int) $year->idempresa, $return->getIdEmpresa());
+            self::assertSame($year->codejercicio, $return->codejercicio);
+            self::assertEqualsWithDelta($sales, $return->totaldevengado, 0.001);
+            self::assertEqualsWithDelta($purchases, $return->totaldeducible, 0.001);
+            self::assertEqualsWithDelta($sales - $purchases, $return->resultado, 0.001);
+            self::assertCount(2, $return->getFacturas());
+            $journal = Asiento::find($entry->idasiento);
+            self::assertTrue($journal->isBalanced());
+            self::assertSame($year->codejercicio, $journal->codejercicio);
+            self::assertSame((int) $year->idempresa, (int) $journal->idempresa);
+            self::assertEqualsWithDelta($sales, $journal->importe, 0.001);
+            $history = DeclaracionIGIC::historyForCompany('420', (int) $year->idempresa);
+            self::assertSame([(int) $return->idmodelo], array_map('intval', array_column($history, 'idmodelo')));
+            if ($year === $first) {
+                self::assertNull($service->actualizar($entry, $second));
+                self::assertNotNull(RegularizacionImpuesto::find($entry->idregiva));
+                $annual->idregiva = $entry->idregiva;
+                self::assertFalse($annual->save());
+                $annual->idregiva = null;
+                $annual->idrectifica = $return->idmodelo;
+                self::assertFalse($annual->save());
+                $annual->reload();
+            }
+        }
     }
 
     public function testGuardarSinDatosNoCreaNada(): void
