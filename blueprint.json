@@ -69,6 +69,7 @@
         "referencia": "SERV-CONSUL",
         "descripcion": "Consultoría",
         "precio": 80.00,
+        "nostock": true,
         "codimpuesto": "IGIC7",
         "_unique": "referencia"
       },
@@ -76,6 +77,7 @@
         "referencia": "MAT-OFICINA",
         "descripcion": "Material de oficina",
         "precio": 25.00,
+        "nostock": true,
         "codimpuesto": "IGIC7",
         "_unique": "referencia"
       }
