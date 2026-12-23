@@ -1,11 +1,10 @@
 # ModelosIGIC para FacturaScripts
 
-[![codecov](https://codecov.io/gh/erseco/facturascripts-plugin-ModelosIGIC/branch/main/graph/badge.svg)](https://codecov.io/gh/erseco/facturascripts-plugin-ModelosIGIC)
-
-<a href="https://erseco.github.io/facturascripts-playground/?blueprint=https%3A%2F%2Fraw.githubusercontent.com%2Ferseco%2Ffacturascripts-plugin-ModelosIGIC%2Frefs%2Fheads%2Fmain%2Fblueprint.json">
-  <img src="https://raw.githubusercontent.com/erseco/facturascripts-playground/main/ogimage.png" alt="Prueba ModelosIGIC en tu navegador" width="220">
-</a><br>
-<small><a href="https://erseco.github.io/facturascripts-playground/?blueprint=https%3A%2F%2Fraw.githubusercontent.com%2Ferseco%2Ffacturascripts-plugin-ModelosIGIC%2Frefs%2Fheads%2Fmain%2Fblueprint.json">Pruébalo en tu navegador</a></small>
+[![Probar en Playground](https://img.shields.io/badge/Playground-Probar%20ahora-007bff)](https://erseco.github.io/facturascripts-playground/?blueprint=https%3A%2F%2Fraw.githubusercontent.com%2Ferseco%2Ffacturascripts-plugin-ModelosIGIC%2Frefs%2Fheads%2Fmain%2Fblueprint.json)
+[![Versión](https://img.shields.io/github/v/release/erseco/facturascripts-plugin-ModelosIGIC?label=versi%C3%B3n)](https://github.com/erseco/facturascripts-plugin-ModelosIGIC/releases/latest)
+[![CI](https://github.com/erseco/facturascripts-plugin-ModelosIGIC/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/erseco/facturascripts-plugin-ModelosIGIC/actions/workflows/ci.yml)
+[![Cobertura](https://codecov.io/gh/erseco/facturascripts-plugin-ModelosIGIC/branch/main/graph/badge.svg)](https://codecov.io/gh/erseco/facturascripts-plugin-ModelosIGIC)
+[![FacturaScripts mínimo](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Ferseco%2Ffacturascripts-plugin-ModelosIGIC%2Fmain%2Ffacturascripts.ini&search=min_version%5Cs*%3D%5Cs*(%5B%5Cd.%5D%2B)&replace=%E2%89%A5%20%241&label=FacturaScripts&color=007bff)](https://facturascripts.com)
 
 **Modelo 420** (autoliquidación trimestral del IGIC) y **Modelo 425** (declaración-resumen anual
 del IGIC) de la **Agencia Tributaria Canaria (ATC)** para FacturaScripts. Calcula el IGIC
